@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, Always</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(145deg, #fbe9f0 0%, #ffd9e8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #4a4a4a;
+            padding: 1rem;
+        }
+
+        /* screens */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 2.5rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 20px 40px rgba(255, 150, 180, 0.3),
+                        0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            animation: fadeSlide 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #b3406c;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 3rem; }
+        h2 { font-size: 2.2rem; }
+
+        /* heart button */
+        .heart-wrap {
+            margin: 2rem auto;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .heart-wrap:hover {
+            transform: scale(1.05);
+        }
+        .big-heart {
+            font-size: 6rem;
+            filter: drop-shadow(0 8px 12px #ff9ebb);
+            animation: softPulse 2s infinite;
+        }
+        @keyframes softPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        .heart-wrap p {
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: #b3406c;
+            font-weight: 300;
+        }
+
+        /* loader */
+        .loader-circle {
+            width: 100px;
+            height: 100px;
+            margin: 1.5rem auto;
+            border: 5px solid rgba(255, 200, 220, 0.7);
+            border-top: 5px solid #ff6f91;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #loading-text {
+            font-size: 1.2rem;
+            color: #ad4e6e;
+            font-weight: 400;
+            margin-top: 0.5rem;
+        }
+
+        /* dossier card */
+        .dossier {
+            background: #fff0f5;
+            border-radius: 30px;
+            padding: 1.5rem;
+            border: 2px solid white;
+        }
+        .dossier-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #b3406c;
+            border-bottom: 1px dashed #fbb0c0;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        .dossier-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px dotted #ffccd9;
+            font-weight: 500;
+        }
+        .dossier-row span:first-child {
+            color: #9e6b7e;
+        }
+        .dossier-row span:last-child {
+            color: #c44569;
+            font-weight: 700;
+        }
+        .dossier-footer {
+            margin-top: 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #b02c5a;
+        }
+
+        /* flip cards */
+        .cards-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+        .flip-card {
+            width: 140px;
+            height: 180px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            box-shadow: 0 10px 20px rgba(255, 140, 170, 0.2);
+        }
+        .front {
+            background: #ffb3c6;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 2px 2px 0 #ff6f91;
+        }
+        .back {
+            background: white;
+            transform: rotateY(180deg);
+            font-size: 0.9rem;
+            color: #b8476b;
+            font-weight: 500;
+            text-align: center;
+            border: 2px solid #ffb3c6;
+        }
+
+        /* letter envelope style */
+        .letter-box {
+            background: #fff9fb;
+            padding: 2rem 1.5rem;
+            border-radius: 40px 40px 30px 30px;
+            border: 3px solid white;
+            box-shadow: 0 10px 0 #ffb0c3;
+            margin: 1rem 0;
+        }
+        .letter-box h2 {
+            font-size: 2rem;
+        }
+        .letter-box p {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            line-height: 1.4;
+            color: #a54c6b;
+        }
+        .signature {
+            margin-top: 1.5rem;
+            font-size: 1.5rem;
+            color: #d96a8b;
+        }
+
+        button {
+            background: #ff8da1;
+            border: none;
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 0 #b84c6a;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            margin: 0.5rem;
+            border: 2px solid white;
+        }
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b84c6a;
+        }
+
+        .small-note {
+            font-size: 0.8rem;
+            color: #b28294;
+            margin-top: 1rem;
+        }
+
+        /* import fonts (similar) */
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400;600&display=swap');
+    </style>
+</head>
+<body>
+
+<!-- SCREEN 1 - START -->
+<div id="screen-start" class="screen active">
+    <h1>just a thought</h1>
+    <div class="heart-wrap" onclick="goToScreen('screen-loading')">
+        <div class="big-heart">❤️</div>
+        <p>tap to open</p>
+    </div>
+    <div class="small-note">(it's for you,Aishwarrya)</div>
+</div>
+
+<!-- SCREEN 2 - LOADING -->
+<div id="screen-loading" class="screen">
+    <div class="loader-circle"></div>
+    <div id="loading-text">✨ thinking of you...</div>
+</div>
+
+<!-- SCREEN 3 - DOSSIER -->
+<div id="screen-dossier" class="screen">
+    <div class="dossier">
+        <div class="dossier-header">
+            <span>⭐</span>
+            <span>TOP SECRET DOSSIER</span>
+            <span id="current-date"></span>
+        </div>
+        <div class="dossier-row">
+            <span>NAME</span>
+            <span>THE WONDERFUL YOU</span>
+        </div>
+        <div class="dossier-row">
+            <span>KINDNESS</span>
+            <span>INFINITE</span>
+        </div>
+        <div class="dossier-row">
+            <span>HUMOR</span>
+            <span>MAKES ME WEAK</span>
+        </div>
+        <div class="dossier-row">
+            <span>BEAUTY</span>
+            <span>OFF THE CHARTS</span>
+        </div>
+        <div class="dossier-footer">
+            ⚡ OVERALL: ABSOLUTE KEEPER ⚡
+        </div>
+        <button onclick="goToScreen('screen-cards')">next ➔</button>
+    </div>
+</div>
+
+<!-- SCREEN 4 - FLIP CARDS -->
+<div id="screen-cards" class="screen">
+    <h2>little reminders</h2>
+    <div class="cards-grid">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+                <div class="front">☀️</div>
+                <div class="back">you light up every room</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+                <div class="front">🧁</div>
+                <div class="back">sweeter than dessert</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+                <div class="front">🎵</div>
+                <div class="back">my favorite song</div>
+            </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-inner">
+                <div class="front">🌟</div>
+                <div class="back">one in a million</div>
+            </div>
+        </div>
+    </div>
+    <button onclick="goToScreen('screen-letter')">one last thing</button>
+</div>
+
+<!-- SCREEN 5 - LETTER -->
+<div id="screen-letter" class="screen">
+    <div class="letter-box">
+        <h2>for you</h2>
+        <p>
+            i just wanted to create a tiny corner of the internet<br>
+            that feels as warm as you make me feel.<br>
+            you're genuinely incredible, and i'm so glad you exist.
+        </p>
+        <p class="signature">yours always</p>
+    </div>
+    <button onclick="goToScreen('screen-start')">start over ↺</button>
+</div>
+
+<script>
+    // set today's date in dossier
+    const today = new Date();
+    const formatted = today.toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+    });
+    document.getElementById('current-date').innerText = formatted;
+
+    // screen navigation function
+    function goToScreen(screenId) {
+        // hide all screens
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+        // show target
+        const target = document.getElementById(screenId);
+        target.classList.add('active');
+
+        // special loading sequence
+        if (screenId === 'screen-loading') {
+            const messages = [
+                "gathering sparkles ✨",
+                "counting reasons... 💭",
+                "measuring sweetness 🍭",
+                "almost there..."
+            ];
+            let step = 0;
+            const textEl = document.getElementById('loading-text');
+
+            const interval = setInterval(() => {
+                if (step < messages.length) {
+                    textEl.innerText = messages[step];
+                    step++;
+                } else {
+                    clearInterval(interval);
+                    // move to dossier after loading
+                    goToScreen('screen-dossier');
+                }
+            }, 1300);
+        }
+    }
+
+    // optional: if user clicks start over while loading is in progress,
+    // we should maybe clear the interval? but it's fine because screens change.
+    // (if they manually go to start, the interval will continue but won't affect visibility)
+    // We'll ignore that for simplicity.
+</script>
+
+</body>
+</html>
